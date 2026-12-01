@@ -14,4 +14,5 @@ public class Kakeibo {
     private String category;
     private LocalDate date;
     private String memo;
+    private LocalDateTime createdAt;
 }

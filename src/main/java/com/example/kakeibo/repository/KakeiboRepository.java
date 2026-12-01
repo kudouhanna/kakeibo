@@ -17,4 +17,11 @@ public class KakeiboRepository {
     public List<Kakeibo> findAll() {
         return kakeiboMapper.findAll();
     }
+    public int insert(Kakeibo kakeibo) {
+        return kakeiboMapper.insert(kakeibo);
+    }
+
+    public Kakeibo findById(long id){
+        return kakeiboMapper.findById(id);
+    }
 }
