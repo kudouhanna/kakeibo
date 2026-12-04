@@ -24,4 +24,14 @@ public class KakeiboRepository {
     public Kakeibo findById(long id){
         return kakeiboMapper.findById(id);
     }
+
+    public boolean delete(long id){
+        return kakeiboMapper.delete(id) > 0;
+    }
+
+    public boolean update(Kakeibo kakeibo) {
+        return kakeiboMapper.update(kakeibo) > 0;
+    }
 }
+
+

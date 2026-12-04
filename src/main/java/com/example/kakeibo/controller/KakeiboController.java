@@ -2,17 +2,12 @@ package com.example.kakeibo.controller;
 
 import com.example.kakeibo.dto.Kakeibo;
 import com.example.kakeibo.service.KakeiboService;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.util.UriComponentsBuilder;
 
-import java.net.URI;
-import java.util.List;
-
-@RestController
-@RequestMapping("/api/kakeibo")
+@Controller
+@RequestMapping("/kakeibo")
 public class KakeiboController {
     private final KakeiboService kakeiboService;
 
@@ -20,27 +15,40 @@ public class KakeiboController {
         this.kakeiboService = kakeiboService;
     }
 
+    // 1. 一覧＆新規登録画面の表示
     @GetMapping
-    public ResponseEntity<List<Kakeibo>> findAllKakeibo(){
-        List<Kakeibo> kakeibo = kakeiboService.findAll();
-
-        return new ResponseEntity<>(kakeibo, HttpStatus.OK);
+    public String findAllKakeibo(Model model) {
+        model.addAttribute("kakeiboList", kakeiboService.findAll());
+        model.addAttribute("kakeibo", new Kakeibo());
+        return "index"; // index.html を表示
     }
 
-    @PostMapping
-    public ResponseEntity<Kakeibo> save(@RequestBody Kakeibo kakeibo,
-                                        UriComponentsBuilder uriBuilder){
-        Kakeibo createdKakeibo = kakeiboService.save(kakeibo);
-
-        URI location = uriBuilder.path("/api/kakeibo/{id}").buildAndExpand(createdKakeibo.getId()).toUri();
-
-        return ResponseEntity.created(location).body(createdKakeibo);
+    // 2. 新規登録の実行
+    @PostMapping("/save")
+    public String save(@ModelAttribute Kakeibo kakeibo) {
+        kakeiboService.save(kakeibo);
+        return "redirect:/kakeibo";
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Kakeibo> findById(@PathVariable long id){
+    // 3. 編集画面の表示（元のデータをフォームに入れた状態で開く）
+    @GetMapping("/{id}/edit")
+    public String editForm(@PathVariable long id, Model model) {
         Kakeibo kakeibo = kakeiboService.findById(id);
+        model.addAttribute("kakeibo", kakeibo);
+        return "edit"; // edit.html を表示
+    }
 
-        return ResponseEntity.ok(kakeibo);
+    // 4. 更新の実行
+    @PostMapping("/{id}/update")
+    public String update(@PathVariable long id, @ModelAttribute Kakeibo kakeibo) {
+        kakeiboService.update(kakeibo, id);
+        return "redirect:/kakeibo";
+    }
+
+    // 5. 削除の実行
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable long id) {
+        kakeiboService.delete(id);
+        return "redirect:/kakeibo";
     }
 }
