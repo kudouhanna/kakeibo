@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家計簿アプリ</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>家計簿アプリ</h1>
+
+    <!-- エラーメッセージ表示 -->
+    <div th:if="${errorMessage}" class="error-box">
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- 新規登録フォーム -->
+    <div class="card">
+        <h2>新しい収支を登録</h2>
+        <form th:action="@{/kakeibo/save}" th:object="${kakeibo}" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>収支タイプ</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="type" value="支出" th:checked="${kakeibo.type == null or kakeibo.type == '支出'}" required> 支出
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="type" value="収入" th:checked="${kakeibo.type == '収入'}" required> 収入
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">日付</label>
+                    <input type="date" id="date" th:field="*{date}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">カテゴリ</label>
+                    <select id="category" th:field="*{category}" required>
+                        <option value="">選択してください</option>
+                        <option value="食費">食費</option>
+                        <option value="日用品">日用品</option>
+                        <option value="交通費">交通費</option>
+                        <option value="趣味・娯楽">趣味・娯楽</option>
+                        <option value="光熱費・通信費">光熱費・通信費</option>
+                        <option value="給与">給与</option>
+                        <option value="その他">その他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="title">タイトル</label>
+                    <input type="text" id="title" th:field="*{title}" placeholder="例：スーパーで買い物" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">金額（円）</label>
+                    <input type="number" id="amount" th:field="*{amount}" min="1" placeholder="例：1500" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="memo">メモ（任意）</label>
+                    <input type="text" id="memo" th:field="*{memo}" maxlength="500" placeholder="例：特売日">
+                </div>
+            </div>
+
+            <div class="btn-area">
+                <button type="submit" class="btn btn-primary">登録する</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 収支一覧 -->
+    <div class="card">
+        <h2>収支履歴</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>日付</th>
+                    <th>タイプ</th>
+                    <th>カテゴリ</th>
+                    <th>タイトル</th>
+                    <th>金額</th>
+                    <th>メモ</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(kakeiboList)}">
+                    <td colspan="7" style="text-align: center; color: #888;">データがありません</td>
+                </tr>
+                <tr th:each="item : ${kakeiboList}">
+                    <td th:text="${item.date}"></td>
+                    <td>
+                        <span th:text="${item.type}"
+                              th:classappend="${item.type == '収入'} ? 'badge badge-income' : 'badge badge-expense'"></span>
+                    </td>
+                    <td th:text="${item.category}"></td>
+                    <td th:text="${item.title}"></td>
+                    <td th:text="${#numbers.formatInteger(item.amount, 1, 'COMMA')} + '円'"
+                        th:classappend="${item.type == '収入'} ? 'amount-income' : 'amount-expense'"></td>
+                    <td th:text="${item.memo}"></td>
+                    <td>
+                        <div class="action-buttons">
+                            <a th:href="@{/kakeibo/{id}/edit(id=${item.id})}" class="btn btn-edit">編集</a>
+                            <form th:action="@{/kakeibo/{id}/delete(id=${item.id})}" method="post">
+                                <button type="submit" class="btn btn-delete" onclick="return confirm('本当に削除しますか？');">削除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
