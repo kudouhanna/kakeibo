@@ -11,7 +11,7 @@ import java.util.Base64;
 import java.util.Date;
 
 @Service
-public class jwtService {
+public class JwtService {
     @Value("${jwt.secret}")
     private String secret;
 
@@ -53,6 +53,7 @@ public class jwtService {
         Date expiration = getExpirationDateFromToken(token);
         return expiration.before(new Date());
     }
+
     public Boolean validateToken(String token, String username){
     String tokenUsername = getUsernameFromToken(token);
     return (tokenUsername.equals(username) && !isTokenExpired(token));
