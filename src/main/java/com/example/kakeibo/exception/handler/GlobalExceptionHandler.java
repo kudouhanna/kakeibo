@@ -3,6 +3,8 @@ package com.example.kakeibo.exception.handler;
 import com.example.kakeibo.dto.Kakeibo;
 import com.example.kakeibo.exception.KakeiboArgumentNotValidException;
 import com.example.kakeibo.exception.KakeiboNotFoundException;
+import com.example.kakeibo.exception.UserRegistrationException;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,5 +25,10 @@ public class GlobalExceptionHandler {
         model.addAttribute("errorMessage", e.getMessage());
         model.addAttribute("kakeibo", new Kakeibo());
         return "form";
+    }
+
+    @ExceptionHandler(UserRegistrationException.class)
+    public ResponseEntity<String> handleUserRegistrationException(UserRegistrationException e){
+        return ResponseEntity.badRequest().body(e.getMessage());
     }
 }

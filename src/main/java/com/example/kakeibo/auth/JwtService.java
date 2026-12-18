@@ -55,7 +55,7 @@ public class JwtService {
     }
 
     public Boolean validateToken(String token, String username){
-    String tokenUsername = getUsernameFromToken(token);
-    return (tokenUsername.equals(username) && !isTokenExpired(token));
+        String tokenUsername = getUsernameFromToken(token);
+        return (tokenUsername.equals(username) && !isTokenExpired(token));
     }
 }
